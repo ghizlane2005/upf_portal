@@ -1,0 +1,414 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/* ═══════════════════════════════════════════════════════════
+   DESIGN TOKENS — Semantic Color System
+   ─────────────────────────────────────────────────────────
+   Règle universelle dans tout le projet :
+
+   PRIMARY (Bleu UPF #254ab3) ─── Action principale, navigation,
+                                   info, liens, rôle étudiant
+   SUCCESS (Vert    #059669)  ─── Validé, justifié, actif,
+                                   approuvé, présent, bouton Valider
+   WARNING (Ambre   #d97706)  ─── En attente, retard, alerte,
+                                   bouton neutre
+   DANGER  (Rouge   #dc2626)  ─── Absent, rejeté, erreur, inactif,
+                                   non justifié, bouton Rejeter/Supprimer
+   NEUTRAL (Gris    #64748b)  ─── Archivé, désactivé, secondaire
+   ACCENT  (Violet  #7c3aed)  ─── Admin uniquement
+   TEAL    (Sarcelle#0d9488)  ─── Professeur accent, réservations
+═══════════════════════════════════════════════════════════ */
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    /* Brand */
+    --color-upf-primary:   #254ab3;
+    --color-upf-primary-d: #1a3585;
+    --color-upf-primary-l: #eef2ff;
+
+    /* Semantic */
+    --color-s-success:     #059669;
+    --color-s-success-l:   #d1fae5;
+    --color-s-success-d:   #047857;
+
+    --color-s-warning:     #d97706;
+    --color-s-warning-l:   #fef3c7;
+    --color-s-warning-d:   #b45309;
+
+    --color-s-danger:      #dc2626;
+    --color-s-danger-l:    #fee2e2;
+    --color-s-danger-d:    #b91c1c;
+
+    --color-s-info:        #254ab3;
+    --color-s-info-l:      #eef2ff;
+
+    --color-s-neutral:     #64748b;
+    --color-s-neutral-l:   #f1f5f9;
+
+    --color-s-accent:      #7c3aed;   /* admin */
+    --color-s-accent-l:    #f5f3ff;
+
+    --color-s-teal:        #0d9488;   /* professeur */
+    --color-s-teal-l:      #ccfbf1;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BASE
+═══════════════════════════════════════════════════════════ */
+@layer base {
+    html { scroll-behavior: smooth; }
+
+    body { @apply antialiased; min-height: 100vh; }
+
+    :focus-visible {
+        outline: 2px solid #254ab3;
+        outline-offset: 2px;
+        border-radius: 6px;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #254ab3; }
+    .dark ::-webkit-scrollbar-thumb { background: #2d3f6b; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SEMANTIC STATUS BADGES
+   Usage: <span class="status-badge status-success">Validé</span>
+═══════════════════════════════════════════════════════════ */
+@layer components {
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .25rem .75rem;
+        border-radius: 999px;
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .02em;
+        border-width: 1px;
+        border-style: solid;
+    }
+
+    /* ── SUCCESS: Validé / Justifié / Actif / Approuvé / Présent ── */
+    .status-success {
+        background: #d1fae5;
+        color: #065f46;
+        border-color: #a7f3d0;
+    }
+
+    /* ── WARNING: En attente / Retard / Partiel ── */
+    .status-warning {
+        background: #fef3c7;
+        color: #92400e;
+        border-color: #fde68a;
+    }
+
+    /* ── DANGER: Non justifié / Rejeté / Absent / Inactif ── */
+    .status-danger {
+        background: #fee2e2;
+        color: #991b1b;
+        border-color: #fecaca;
+    }
+
+    /* ── INFO: Informationnel / Note ── */
+    .status-info {
+        background: #eef2ff;
+        color: #1e3a8a;
+        border-color: #c7d2fe;
+    }
+
+    /* ── NEUTRAL: Archivé / Inconnu ── */
+    .status-neutral {
+        background: #f1f5f9;
+        color: #475569;
+        border-color: #e2e8f0;
+    }
+
+    /* ── ACCENT (Admin): ── */
+    .status-accent {
+        background: #f5f3ff;
+        color: #5b21b6;
+        border-color: #ddd6fe;
+    }
+
+    /* ── TEAL (Professeur): ── */
+    .status-teal {
+        background: #ccfbf1;
+        color: #0f766e;
+        border-color: #99f6e4;
+    }
+
+    /* ═══════════════════════════════════════════
+       SEMANTIC BUTTONS
+    ═══════════════════════════════════════════ */
+
+    /* Primary — Action principale (bleu UPF) */
+    .btn-primary {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm
+               transition-all duration-200 cursor-pointer border-none
+               focus:outline-none focus:ring-2 focus:ring-offset-2;
+        background: #254ab3;
+        box-shadow: 0 2px 8px rgba(37,74,179,.25);
+    }
+    .btn-primary:hover  { background: #1a3585; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,74,179,.30); }
+    .btn-primary:active { transform: translateY(0); box-shadow: none; }
+
+    /* Success — Valider / Approuver (vert) */
+    .btn-success {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm
+               transition-all duration-200 cursor-pointer border-none;
+        background: #059669;
+        box-shadow: 0 2px 8px rgba(5,150,105,.25);
+    }
+    .btn-success:hover  { background: #047857; transform: translateY(-1px); }
+    .btn-success:active { transform: translateY(0); }
+
+    /* Danger — Rejeter / Supprimer (rouge) */
+    .btn-danger {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm
+               transition-all duration-200 cursor-pointer border-none;
+        background: #dc2626;
+        box-shadow: 0 2px 8px rgba(220,38,38,.25);
+    }
+    .btn-danger:hover  { background: #b91c1c; transform: translateY(-1px); }
+    .btn-danger:active { transform: translateY(0); }
+
+    /* Warning — Action secondaire prudente (ambre) */
+    .btn-warning {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm
+               transition-all duration-200 cursor-pointer border-none;
+        background: #d97706;
+        box-shadow: 0 2px 8px rgba(217,119,6,.25);
+    }
+    .btn-warning:hover { background: #b45309; }
+
+    /* Secondary — Annuler / Retour (neutre) */
+    .btn-secondary {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-semibold text-slate-700
+               bg-white transition-all duration-200 cursor-pointer
+               hover:bg-slate-50 hover:border-slate-300
+               focus:outline-none focus:ring-2 focus:ring-slate-300;
+        border-color: #e2e8f0;
+    }
+    .dark .btn-secondary { background: #1e2a45; color: #94a3b8; border-color: #2d3f6b; }
+    .dark .btn-secondary:hover { background: #253657; }
+
+    /* ═══════════════════════════════════════════
+       SEMANTIC ICON CONTAINERS
+       Usage: <div class="icon-success">SVG</div>
+    ═══════════════════════════════════════════ */
+
+    .icon-success { background: #d1fae5; color: #059669; }
+    .icon-warning { background: #fef3c7; color: #d97706; }
+    .icon-danger  { background: #fee2e2; color: #dc2626; }
+    .icon-info    { background: #eef2ff; color: #254ab3; }
+    .icon-neutral { background: #f1f5f9; color: #64748b; }
+    .icon-accent  { background: #f5f3ff; color: #7c3aed; }
+    .icon-teal    { background: #ccfbf1; color: #0d9488; }
+
+    /* Shared icon container shape */
+    .icon-box {
+        @apply inline-flex items-center justify-center rounded-xl flex-shrink-0;
+    }
+
+    /* ═══════════════════════════════════════════
+       GLASS CARD
+    ═══════════════════════════════════════════ */
+    .glass-card {
+        background: #fff;
+        border: 1px solid #e8edf5;
+        border-radius: 1.25rem;
+        box-shadow: 0 1px 4px rgba(37,74,179,.06);
+        transition: box-shadow .2s ease;
+    }
+    .glass-card:hover { box-shadow: 0 4px 16px rgba(37,74,179,.09); }
+    .dark .glass-card { background: #1e2a45 !important; border-color: #2d3f6b !important; }
+
+    /* ═══════════════════════════════════════════
+       INPUTS
+    ═══════════════════════════════════════════ */
+    .input-premium {
+        @apply w-full rounded-xl border bg-slate-50 px-4 py-2.5 text-sm text-slate-800
+               outline-none placeholder:text-slate-400 transition-all duration-200;
+        border-color: #d1d9ef;
+    }
+    .input-premium:focus {
+        border-color: #254ab3;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(37,74,179,.12);
+    }
+    .dark .input-premium { background: #1a2844; border-color: #2d3f6b; color: #e2e8f0; }
+
+    /* ═══════════════════════════════════════════
+       NAVIGATION
+    ═══════════════════════════════════════════ */
+    .nav-link {
+        @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400
+               transition-all duration-200 hover:text-white;
+        &:hover { background: rgba(255,255,255,.08); }
+    }
+    .nav-link-active {
+        background: rgba(255,255,255,.15);
+        color: #fff;
+        font-weight: 700;
+    }
+
+    /* ═══════════════════════════════════════════
+       BADGE (generic)
+    ═══════════════════════════════════════════ */
+    .badge {
+        @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    }
+
+    /* ═══════════════════════════════════════════
+       ALERT / FLASH MESSAGES
+    ═══════════════════════════════════════════ */
+    .alert-success {
+        @apply flex items-center gap-3 px-5 py-3.5 rounded-xl text-sm font-semibold text-white shadow-sm;
+        background: #059669;
+    }
+    .alert-danger {
+        @apply flex items-center gap-3 px-5 py-3.5 rounded-xl text-sm font-semibold text-white shadow-sm;
+        background: #dc2626;
+    }
+    .alert-warning {
+        @apply flex items-center gap-3 px-5 py-3.5 rounded-xl text-sm font-semibold;
+        background: #fef3c7; color: #92400e;
+    }
+    .alert-info {
+        @apply flex items-center gap-3 px-5 py-3.5 rounded-xl text-sm font-semibold;
+        background: #eef2ff; color: #1e3a8a;
+    }
+
+    /* ═══════════════════════════════════════════
+       SCORE / NOTE coloring
+       Usage: <span class="note-high">18.5</span>
+    ═══════════════════════════════════════════ */
+    .note-high   { background:#d1fae5; color:#065f46; } /* >= 14 */
+    .note-good   { background:#eef2ff; color:#1e3a8a; } /* >= 10 */
+    .note-low    { background:#fef3c7; color:#92400e; } /* >= 6  */
+    .note-fail   { background:#fee2e2; color:#991b1b; } /* < 6   */
+
+    /* ═══════════════════════════════════════════
+       MISC
+    ═══════════════════════════════════════════ */
+    .loader {
+        @apply h-8 w-8 animate-spin rounded-full border-2 border-t-transparent;
+        border-color: #254ab3 transparent transparent transparent;
+    }
+
+    .pro-page-bg   { background: #f0f4fb; }
+    .dark .pro-page-bg { background: #0f1623 !important; }
+    .pro-topbar    { background: #fff; border-bottom: 1px solid #e8edf5; }
+    .dark .pro-topbar { background: #141d2e !important; border-color: #1e2a45 !important; }
+
+    .hover-lift {
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .hover-lift:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(37,74,179,.12); }
+
+    .skeleton {
+        background: linear-gradient(90deg, #f0f4f8 25%, #e8edf5 50%, #f0f4f8 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.4s infinite;
+        border-radius: .5rem;
+    }
+}
+
+/* ═══════════════════════════════════════════
+   KEYFRAMES
+═══════════════════════════════════════════ */
+@keyframes fadeInUp   { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn     { from{opacity:0} to{opacity:1} }
+@keyframes slideInLeft  { from{opacity:0;transform:translateX(-24px)} to{opacity:1;transform:translateX(0)} }
+@keyframes slideInRight { from{opacity:0;transform:translateX(24px)}  to{opacity:1;transform:translateX(0)} }
+@keyframes scaleIn    { from{opacity:0;transform:scale(.92)} to{opacity:1;transform:scale(1)} }
+@keyframes shimmer    { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+@keyframes floatY     { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+@keyframes spinSlow   { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes pulseRing  {
+    0%  {box-shadow:0 0 0 0 rgba(37,74,179,.4)}
+    70% {box-shadow:0 0 0 10px rgba(37,74,179,0)}
+    100%{box-shadow:0 0 0 0 rgba(37,74,179,0)}
+}
+
+/* ═══════════════════════════════════════════
+   ANIMATION UTILITIES
+═══════════════════════════════════════════ */
+.anim-fade-up    { animation: fadeInUp   .45s ease both; }
+.anim-fade-in    { animation: fadeIn     .35s ease both; }
+.anim-slide-left  { animation: slideInLeft  .4s ease both; }
+.anim-slide-right { animation: slideInRight .4s ease both; }
+.anim-scale-in   { animation: scaleIn    .3s ease both; }
+.anim-float      { animation: floatY     3s ease-in-out infinite; }
+.anim-spin-slow  { animation: spinSlow   8s linear infinite; }
+.pulse-ring      { animation: pulseRing  2s ease-out infinite; }
+
+.delay-50  { animation-delay:.05s; }
+.delay-100 { animation-delay:.10s; }
+.delay-150 { animation-delay:.15s; }
+.delay-200 { animation-delay:.20s; }
+.delay-250 { animation-delay:.25s; }
+.delay-300 { animation-delay:.30s; }
+.delay-400 { animation-delay:.40s; }
+.delay-500 { animation-delay:.50s; }
+
+.stagger-children > * { animation: fadeInUp .4s ease both; }
+.stagger-children > *:nth-child(1){animation-delay:.05s}
+.stagger-children > *:nth-child(2){animation-delay:.10s}
+.stagger-children > *:nth-child(3){animation-delay:.15s}
+.stagger-children > *:nth-child(4){animation-delay:.20s}
+.stagger-children > *:nth-child(5){animation-delay:.25s}
+.stagger-children > *:nth-child(6){animation-delay:.30s}
+.stagger-children > *:nth-child(7){animation-delay:.35s}
+.stagger-children > *:nth-child(8){animation-delay:.40s}
+
+/* ═══════════════════════════════════════════
+   SCROLL-REVEAL
+═══════════════════════════════════════════ */
+.reveal        { opacity:0; transform:translateY(20px); transition:opacity .55s ease, transform .55s ease; }
+.reveal.visible{ opacity:1; transform:translateY(0); }
+.reveal-left   { opacity:0; transform:translateX(-30px); transition:opacity .55s ease, transform .55s ease; }
+.reveal-left.visible  { opacity:1; transform:translateX(0); }
+.reveal-right  { opacity:0; transform:translateX(30px); transition:opacity .55s ease, transform .55s ease; }
+.reveal-right.visible { opacity:1; transform:translateX(0); }
+
+/* ═══════════════════════════════════════════
+   DARK MODE OVERRIDES
+═══════════════════════════════════════════ */
+.dark .text-slate-900  {color:#f1f5f9!important}
+.dark .text-slate-700  {color:#cbd5e1!important}
+.dark .text-slate-600  {color:#94a3b8!important}
+.dark .text-slate-500  {color:#64748b!important}
+.dark .text-gray-900   {color:#f1f5f9!important}
+.dark .text-gray-800   {color:#e2e8f0!important}
+.dark .text-gray-700   {color:#cbd5e1!important}
+.dark .text-gray-600   {color:#94a3b8!important}
+.dark .text-gray-500   {color:#64748b!important}
+.dark .bg-white        {background:#1e2a45!important}
+.dark .bg-gray-50      {background:#1a2540!important}
+.dark .bg-slate-50     {background:#182038!important}
+.dark .bg-slate-100    {background:#1a2440!important}
+.dark .border-gray-100 {border-color:#2d3f6b!important}
+.dark .border-gray-200 {border-color:#243458!important}
+.dark .border-slate-200{border-color:#2d3f6b!important}
+.dark table thead th   {background:#182038;color:#94a3b8}
+.dark table tbody tr:hover{background:#1a2540}
+.dark table tbody tr   {border-color:#2d3f6b}
+
+/* Semantic badges stay readable in dark mode */
+.dark .status-success{background:#064e3b;color:#6ee7b7;border-color:#065f46}
+.dark .status-warning{background:#451a03;color:#fcd34d;border-color:#78350f}
+.dark .status-danger {background:#450a0a;color:#fca5a5;border-color:#7f1d1d}
+.dark .status-info   {background:#1e3a8a;color:#bfdbfe;border-color:#1e40af}
+.dark .status-neutral{background:#1e293b;color:#94a3b8;border-color:#334155}

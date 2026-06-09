@@ -1,0 +1,254 @@
+{
+  "date": "2026-06-09T03:35:24.221816",
+  "base_url": "http://127.0.0.1:8000/api",
+  "total": 27,
+  "passed": 27,
+  "failed": 0,
+  "score_pct": 100,
+  "avg_response_ms": 205.7,
+  "results": [
+    {
+      "label": "Login Etudiant",
+      "method": "POST",
+      "url": "http://127.0.0.1:8000/api/auth/login",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 599.4
+    },
+    {
+      "label": "Login Professeur",
+      "method": "POST",
+      "url": "http://127.0.0.1:8000/api/auth/login",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 367.8
+    },
+    {
+      "label": "Login Admin",
+      "method": "POST",
+      "url": "http://127.0.0.1:8000/api/auth/login",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 349.4
+    },
+    {
+      "label": "Login — mauvais identifiants (doit retourner 401)",
+      "method": "POST",
+      "url": "http://127.0.0.1:8000/api/auth/login",
+      "status": 401,
+      "expected": 401,
+      "ok": true,
+      "ms": 151.0
+    },
+    {
+      "label": "GET notes sans token (doit retourner 401)",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/notes",
+      "status": 401,
+      "expected": 401,
+      "ok": true,
+      "ms": 141.5
+    },
+    {
+      "label": "GET /api/v1/notes — Étudiant (ses propres notes)",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/notes",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 229.2
+    },
+    {
+      "label": "GET /api/v1/notes — Professeur (notes de ses modules)",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/notes",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 193.2
+    },
+    {
+      "label": "GET /api/v1/notes — Admin (toutes les notes)",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/notes",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 176.1
+    },
+    {
+      "label": "GET /api/v1/notes/1 — Détail d'une note",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/notes/1",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 186.2
+    },
+    {
+      "label": "GET /api/v1/absences — Étudiant (ses absences)",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/absences",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 166.8
+    },
+    {
+      "label": "GET /api/v1/absences — Professeur (absences de ses modules)",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/absences",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 195.8
+    },
+    {
+      "label": "GET /api/v1/modules — Pour récupérer un module_id",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/modules",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 212.7
+    },
+    {
+      "label": "POST /api/v1/absences — Créer une absence (étudiant)",
+      "method": "POST",
+      "url": "http://127.0.0.1:8000/api/v1/absences",
+      "status": 201,
+      "expected": 201,
+      "ok": true,
+      "ms": 213.8
+    },
+    {
+      "label": "GET /api/v1/emploi-du-temps — Étudiant",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/emploi-du-temps",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 171.6
+    },
+    {
+      "label": "GET /api/v1/emploi-du-temps — Professeur",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/emploi-du-temps",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 181.2
+    },
+    {
+      "label": "GET /api/edt — Alias non-versionné",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/edt",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 194.0
+    },
+    {
+      "label": "GET /api/v1/modules — Étudiant (ses modules)",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/modules",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 147.5
+    },
+    {
+      "label": "GET /api/v1/modules — Professeur (modules enseignés)",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/modules",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 163.3
+    },
+    {
+      "label": "GET /api/v1/modules/1 — Détail avec filière et professeurs",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/modules/1",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 161.9
+    },
+    {
+      "label": "GET /api/v1/demandes — Liste des demandes (étudiant)",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/demandes",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 177.6
+    },
+    {
+      "label": "POST /api/v1/demandes — Créer une demande",
+      "method": "POST",
+      "url": "http://127.0.0.1:8000/api/v1/demandes",
+      "status": 201,
+      "expected": 201,
+      "ok": true,
+      "ms": 214.0
+    },
+    {
+      "label": "GET /api/v1/demandes/83 — Détail demande créée",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/demandes/83",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 164.7
+    },
+    {
+      "label": "GET /api/v1/reservations — Liste des réservations",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/reservations",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 188.1
+    },
+    {
+      "label": "POST /api/auth/logout — Révocation token étudiant",
+      "method": "POST",
+      "url": "http://127.0.0.1:8000/api/auth/logout",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 158.2
+    },
+    {
+      "label": "GET /api/v1/notes avec token révoqué (doit retourner 401)",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/v1/notes",
+      "status": 401,
+      "expected": 401,
+      "ok": true,
+      "ms": 159.0
+    },
+    {
+      "label": "GET /api/docs/openapi.json — Spec OpenAPI 3.0",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/docs/openapi.json",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 149.6
+    },
+    {
+      "label": "GET /api/docs/postman_collection.json — Collection Postman",
+      "method": "GET",
+      "url": "http://127.0.0.1:8000/api/docs/postman_collection.json",
+      "status": 200,
+      "expected": 200,
+      "ok": true,
+      "ms": 139.3
+    }
+  ]
+}

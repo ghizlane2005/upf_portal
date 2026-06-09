@@ -1,0 +1,13 @@
+@extends('layouts.premium')
+@section('title', 'Nouveau groupe')
+@section('page-title', 'Nouveau groupe')
+
+@section('content')
+<form method="POST" action="{{ route('admin.groupes.store') }}" class="glass-card max-w-lg space-y-4 p-6">
+    @csrf
+    <div><label class="text-sm font-medium">Module</label><select name="module_id" class="input-premium" required>@foreach($modules as $m)<option value="{{ $m->id }}">{{ $m->name }}</option>@endforeach</select></div>
+    <div><label class="text-sm font-medium">Nom</label><input name="name" class="input-premium" required></div>
+    <div><label class="text-sm font-medium">Capacité</label><input type="number" name="capacity" class="input-premium" required></div>
+    <button type="submit" class="btn-primary">Créer</button>
+</form>
+@endsection

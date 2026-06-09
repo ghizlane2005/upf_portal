@@ -1,0 +1,654 @@
+{
+  "info": {
+    "name": "UniERP UPF — API REST",
+    "description": "Collection de tests API pour la plateforme de gestion universitaire UPF (Université Privée de Fès). Authentification Sanctum + endpoints REST.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "upf-api-2026"
+  },
+  "variable": [
+    { "key": "base_url",      "value": "http://127.0.0.1:8000/api", "type": "string" },
+    { "key": "token_etudiant","value": "", "type": "string" },
+    { "key": "token_prof",    "value": "", "type": "string" },
+    { "key": "token_admin",   "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Authentification",
+      "item": [
+        {
+          "name": "Login Étudiant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Token présent', () => pm.expect(pm.response.json().token).to.exist);",
+                  "pm.test('Rôle = etudiant', () => pm.expect(pm.response.json().user.role).to.eql('etudiant'));",
+                  "pm.collectionVariables.set('token_etudiant', pm.response.json().token);",
+                  "console.log('Token étudiant sauvegardé:', pm.response.json().token.substring(0,20)+'...');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"etudiant@univ.ma\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/auth/login",
+            "description": "Connexion avec le compte étudiant. Sauvegarde automatiquement le token dans la variable de collection."
+          }
+        },
+        {
+          "name": "Login Professeur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Rôle = professeur', () => pm.expect(pm.response.json().user.role).to.eql('professeur'));",
+                  "pm.collectionVariables.set('token_prof', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"prof@univ.ma\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Rôle = admin', () => pm.expect(pm.response.json().user.role).to.eql('admin'));",
+                  "pm.collectionVariables.set('token_admin', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@univ.ma\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/auth/login"
+          }
+        },
+        {
+          "name": "Login — Mauvais identifiants (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401 (non autorisé)', () => pm.response.to.have.status(401));",
+                  "pm.test('Message erreur présent', () => pm.expect(pm.response.json().message).to.exist);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"faux@test.com\",\n  \"password\": \"mauvais_mdp\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/auth/login",
+            "description": "Doit retourner 401 avec un message d'erreur."
+          }
+        },
+        {
+          "name": "Accès sans token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401 sans token', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/v1/notes",
+            "description": "Doit retourner 401 car pas de token Bearer."
+          }
+        },
+        {
+          "name": "Logout (révoquer token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 — token révoqué', () => pm.response.to.have.status(200));",
+                  "pm.test('Message déconnexion', () => pm.expect(pm.response.json().message).to.include('onnect'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_etudiant}}" }
+            ],
+            "url": "{{base_url}}/auth/logout",
+            "description": "Révoque le token Sanctum de l'étudiant."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Notes",
+      "item": [
+        {
+          "name": "GET Notes — Étudiant (ses propres notes)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format JSON valide', () => pm.response.to.be.json);",
+                  "pm.test('Contient data paginé', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data).to.exist;",
+                  "});",
+                  "pm.test('Notes avec moyenne_finale', () => {",
+                  "  const items = pm.response.json().data.data || pm.response.json().data;",
+                  "  if(items && items.length > 0) pm.expect(items[0]).to.have.property('moyenne_finale');",
+                  "});",
+                  "// Sauvegarder le premier ID pour test détail",
+                  "try {",
+                  "  const first = pm.response.json().data.data[0];",
+                  "  if(first) pm.collectionVariables.set('note_id', first.id);",
+                  "} catch(e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_etudiant}}" }
+            ],
+            "url": "{{base_url}}/v1/notes",
+            "description": "L'étudiant ne voit que ses propres notes. La réponse inclut cc1, cc2, examen et moyenne_finale calculée."
+          }
+        },
+        {
+          "name": "GET Notes — Professeur (notes de ses modules)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Notes présentes', () => pm.expect(pm.response.json().data).to.exist);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_prof}}" }
+            ],
+            "url": "{{base_url}}/v1/notes",
+            "description": "Le professeur voit les notes de tous les modules qu'il enseigne."
+          }
+        },
+        {
+          "name": "GET Notes — Admin (toutes les notes)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_admin}}" }
+            ],
+            "url": "{{base_url}}/v1/notes"
+          }
+        },
+        {
+          "name": "GET Note — Détail (id=1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Champs cc1/cc2/examen présents', () => {",
+                  "  const n = pm.response.json().data;",
+                  "  pm.expect(n).to.have.property('cc1');",
+                  "  pm.expect(n).to.have.property('cc2');",
+                  "  pm.expect(n).to.have.property('examen');",
+                  "  pm.expect(n).to.have.property('moyenne_finale');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_etudiant}}" }
+            ],
+            "url": "{{base_url}}/v1/notes/1",
+            "description": "Détail d'une note spécifique avec module et moyenne finale."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Absences",
+      "item": [
+        {
+          "name": "GET Absences — Étudiant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Liste paginée', () => pm.expect(pm.response.json().data).to.exist);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_etudiant}}" }
+            ],
+            "url": "{{base_url}}/v1/absences",
+            "description": "L'étudiant voit ses propres absences avec statut (en_attente/justifiée/non justifié)."
+          }
+        },
+        {
+          "name": "GET Absences — Professeur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_prof}}" }
+            ],
+            "url": "{{base_url}}/v1/absences"
+          }
+        },
+        {
+          "name": "POST Créer une absence (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Créé', () => pm.response.to.have.status(201));",
+                  "pm.test('Absence créée avec status en_attente', () => {",
+                  "  pm.expect(pm.response.json().data.status).to.eql('en_attente');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_etudiant}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"module_id\": 1,\n  \"date\": \"2026-06-09\",\n  \"motif\": \"Test Postman — justificatif médical\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/v1/absences",
+            "description": "Créer une absence. Retourne 201 avec le statut 'en_attente'."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Emploi du temps",
+      "item": [
+        {
+          "name": "GET EDT — Étudiant (format FullCalendar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format tableau JSON', () => pm.expect(pm.response.json().data).to.be.an('array'));",
+                  "pm.test('Champs FullCalendar présents', () => {",
+                  "  const events = pm.response.json().data;",
+                  "  if(events.length > 0) {",
+                  "    pm.expect(events[0]).to.have.property('daysOfWeek');",
+                  "    pm.expect(events[0]).to.have.property('startTime');",
+                  "    pm.expect(events[0]).to.have.property('endTime');",
+                  "    pm.expect(events[0]).to.have.property('title');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_etudiant}}" }
+            ],
+            "url": "{{base_url}}/v1/emploi-du-temps",
+            "description": "Retourne les événements au format FullCalendar avec daysOfWeek (récurrent sur toute l'année scolaire)."
+          }
+        },
+        {
+          "name": "GET EDT — Professeur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Événements récurrents', () => {",
+                  "  const ev = pm.response.json().data;",
+                  "  if(ev.length > 0) pm.expect(ev[0].daysOfWeek).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_prof}}" }
+            ],
+            "url": "{{base_url}}/v1/emploi-du-temps"
+          }
+        },
+        {
+          "name": "GET EDT — Alias /api/edt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 (alias)', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_etudiant}}" }
+            ],
+            "url": "{{base_url}}/edt"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Modules",
+      "item": [
+        {
+          "name": "GET Modules — Étudiant (ses modules)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Modules avec filière', () => {",
+                  "  const items = pm.response.json().data.data;",
+                  "  if(items && items.length > 0) pm.expect(items[0]).to.have.property('filiere');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_etudiant}}" }
+            ],
+            "url": "{{base_url}}/v1/modules",
+            "description": "L'étudiant voit les modules de ses groupes. Chaque module inclut la filière."
+          }
+        },
+        {
+          "name": "GET Modules — Professeur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_prof}}" }
+            ],
+            "url": "{{base_url}}/v1/modules"
+          }
+        },
+        {
+          "name": "GET Module — Détail (id=1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Inclut filière et professeurs', () => {",
+                  "  const m = pm.response.json().data;",
+                  "  pm.expect(m).to.have.property('filiere');",
+                  "  pm.expect(m).to.have.property('professeurs');",
+                  "  pm.expect(m).to.have.property('credits');",
+                  "  pm.expect(m).to.have.property('semester');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_etudiant}}" }
+            ],
+            "url": "{{base_url}}/v1/modules/1",
+            "description": "Détail du module 1 avec filière et professeurs assignés."
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Demandes",
+      "item": [
+        {
+          "name": "GET Demandes — Liste",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_etudiant}}" }
+            ],
+            "url": "{{base_url}}/v1/demandes"
+          }
+        },
+        {
+          "name": "POST Créer demande (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Créée', () => pm.response.to.have.status(201));",
+                  "pm.test('Statut pending', () => pm.expect(pm.response.json().data.status).to.eql('pending'));",
+                  "try { pm.collectionVariables.set('demande_id', pm.response.json().data.id); } catch(e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_etudiant}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"attestation\",\n  \"subject\": \"Attestation de scolarité — Test Postman\",\n  \"description\": \"Je soussigné(e) sollicite une attestation de scolarité pour l'année 2025-2026.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/v1/demandes",
+            "description": "Crée une nouvelle demande administrative. Retourne 201 avec statut 'pending'."
+          }
+        },
+        {
+          "name": "GET Demande — Détail",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Champs complets', () => {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d).to.have.property('type');",
+                  "  pm.expect(d).to.have.property('subject');",
+                  "  pm.expect(d).to.have.property('status');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_etudiant}}" }
+            ],
+            "url": "{{base_url}}/v1/demandes/{{demande_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Documentation",
+      "item": [
+        {
+          "name": "GET OpenAPI Spec",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Format OpenAPI 3.0', () => {",
+                  "  pm.expect(pm.response.json().openapi).to.include('3.');",
+                  "  pm.expect(pm.response.json().info.title).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/docs/openapi.json",
+            "description": "Spec OpenAPI 3.0 générée automatiquement."
+          }
+        },
+        {
+          "name": "GET Collection Postman",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Collection Postman valide', () => {",
+                  "  pm.expect(pm.response.json().info).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/docs/postman_collection.json"
+          }
+        }
+      ]
+    }
+  ]
+}
